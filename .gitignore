@@ -1,0 +1,9 @@
+target/
+apache-maven-*/
+.mvn/
+*.log
+*.txt
+.idea/
+.vscode/
+*.bat
+*.ps1
