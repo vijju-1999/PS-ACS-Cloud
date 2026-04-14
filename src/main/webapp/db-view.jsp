@@ -5,16 +5,21 @@
     // We'll leave it unrestricted for now so you can freely view your DB tables!
 %>
 
-<div class="card glass-card p-4 mt-3 mb-5">
-    <h3 class="mb-4 text-primary">Live Database Inspector (H2 In-Memory)</h3>
-    <p class="text-muted">This debug interface shows the raw tables resident in the embedded database memory.</p>
+<div class="glass-card mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">H2 In-Memory Subsystem</h3>
+            <p class="text-muted small mb-0">Live diagnostic view of the underlying PS-ACS relational schema.</p>
+        </div>
+        <div class="spinner-border spinner-border-sm text-accent opacity-50"></div>
+    </div>
 
     <!-- 1. USERS TABLE -->
-    <h5 class="mt-4 text-dark border-bottom pb-2">Table: USERS</h5>
-    <div class="table-responsive bg-white rounded shadow-sm">
-        <table class="table table-bordered table-striped table-sm mb-0">
-            <thead class="table-dark">
-                <tr><th>ID</th><th>Username</th><th>Password Hash</th><th>Role</th><th>Domain</th><th>Email</th><th>Public Key</th></tr>
+    <h6 class="text-uppercase tracking-widest text-accent mb-3 mt-4">Schema: <span class="text-white">psacs.users</span></h6>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Identity</th><th>Domain</th><th>Email</th><th>Auth Blob</th></tr>
             </thead>
             <tbody>
                 <%
@@ -26,13 +31,10 @@
                         while(rs.next()) {
                 %>
                         <tr>
-                            <td><%= rs.getInt("id") %></td>
-                            <td><%= rs.getString("username") %></td>
-                            <td><code class="text-secondary"><%= rs.getString("password").substring(0, Math.min(15, rs.getString("password").length())) %>...</code></td>
-                            <td><%= rs.getString("role") %></td>
-                            <td><%= rs.getString("domain_type") != null ? rs.getString("domain_type") : "N/A" %></td>
-                            <td><%= rs.getString("email") %></td>
-                            <td><span class="badge bg-light text-dark"><%= rs.getString("public_key") == null ? "None" : rs.getString("public_key").substring(0, 15)+"..." %></span></td>
+                            <td class="fw-bold"><%= rs.getString("username") %></td>
+                            <td><span class="badge bg-accent bg-opacity-10 text-accent border border-accent border-opacity-25"><%= rs.getString("role") %> [<%= rs.getString("domain_type") != null ? rs.getString("domain_type") : "BASE" %>]</span></td>
+                            <td class="small"><%= rs.getString("email") %></td>
+                            <td><code class="text-muted opacity-50"><%= rs.getString("password").substring(0, Math.min(8, rs.getString("password").length())) %>...</code></td>
                         </tr>
                 <%
                         }
@@ -43,11 +45,11 @@
     </div>
 
     <!-- 2. FILES TABLE -->
-    <h5 class="mt-5 text-dark border-bottom pb-2">Table: FILES</h5>
-    <div class="table-responsive bg-white rounded shadow-sm">
-        <table class="table table-bordered table-striped table-sm mb-0">
-            <thead class="table-dark">
-                <tr><th>File ID</th><th>Target File</th><th>Owner ID</th><th>Encrypted Content</th><th>Sys KABE Key</th><th>Policy Tree</th><th>Integrity Hash (IAS)</th></tr>
+    <h6 class="text-uppercase tracking-widest text-accent mb-3 mt-5">Schema: <span class="text-white">psacs.objects</span></h6>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Object</th><th>Policy</th><th>KABE Vector</th><th>IAS Integrity</th></tr>
             </thead>
             <tbody>
                 <%
@@ -58,13 +60,10 @@
                         while(rs.next()) {
                 %>
                         <tr>
-                            <td><%= rs.getInt("file_id") %></td>
-                            <td><%= rs.getString("filename") %></td>
-                            <td>Owner #<%= rs.getInt("owner_id") %></td>
-                            <td><code class="text-secondary"><%= rs.getString("encrypted_content").substring(0, Math.min(20, rs.getString("encrypted_content").length())) %>...</code></td>
-                            <td><code><%= rs.getString("encryption_key").substring(0, 10) %>...</code></td>
-                            <td><span class="badge bg-warning text-dark"><%= rs.getString("access_policy") %></span></td>
-                            <td><code class="text-success"><%= rs.getString("file_hash").substring(0, 15) %>...</code></td>
+                            <td><i class="bi bi-file-earmark-lock-fill me-2 opacity-50"></i><%= rs.getString("filename") %></td>
+                            <td><span class="badge bg-dark border border-secondary border-opacity-25"><%= rs.getString("access_policy") %></span></td>
+                            <td><code class="small text-muted"><%= rs.getString("encryption_key").substring(0, 8) %>...</code></td>
+                            <td><code class="small text-success opacity-75"><%= rs.getString("file_hash").substring(0, 10) %>...</code></td>
                         </tr>
                 <%
                         }
@@ -75,11 +74,11 @@
     </div>
 
     <!-- 3. ACCESS REQUESTS TABLE -->
-    <h5 class="mt-5 text-dark border-bottom pb-2">Table: ACCESS_REQUESTS</h5>
-    <div class="table-responsive bg-white rounded shadow-sm">
-        <table class="table table-bordered table-striped table-sm mb-0">
-            <thead class="table-dark">
-                <tr><th>Req ID</th><th>File ID</th><th>User ID</th><th>Requested Access</th><th>Central Status</th><th>Distributed Key</th></tr>
+    <h6 class="text-uppercase tracking-widest text-accent mb-3 mt-5">Schema: <span class="text-white">psacs.pud_psd_handshakes</span></h6>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Sequence</th><th>Actor</th><th>Handshake</th><th>Global State</th></tr>
             </thead>
             <tbody>
                 <%
@@ -90,12 +89,15 @@
                         while(rs.next()) {
                 %>
                         <tr>
-                            <td><%= rs.getInt("request_id") %></td>
-                            <td>File #<%= rs.getInt("file_id") %></td>
-                            <td>User #<%= rs.getInt("user_id") %></td>
-                            <td><%= rs.getString("access_type") %></td>
-                            <td><strong><%= rs.getString("status") %></strong></td>
-                            <td><code><%= rs.getString("granted_key") != null ? "ISSUED" : "NULL" %></code></td>
+                            <td class="small opacity-50">REQ_0<%= rs.getInt("request_id") %></td>
+                            <td class="small fw-bold">IDP_<%= rs.getInt("user_id") %></td>
+                            <td class="small"><%= rs.getString("access_type") %></td>
+                            <td>
+                                <% String status = rs.getString("status"); %>
+                                <span class="badge <%= "APPROVED".equals(status)? "bg-accent bg-opacity-20 text-accent border border-accent border-opacity-25" : ("REJECTED".equals(status)?"bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25":"bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25") %>">
+                                    <%= status %>
+                                </span>
+                            </td>
                         </tr>
                 <%
                         }

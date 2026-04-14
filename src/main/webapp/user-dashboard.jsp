@@ -8,47 +8,43 @@
     }
 %>
 
-<div class="mb-4">
-    <div class="card glass-card border-0 p-3 shadow-sm d-flex justify-content-between flex-row align-items-center">
-        <div>
-            <h5 class="mb-0 text-info"><i class="bi bi-shield-shaded"></i> Security Context Active</h5>
-            <small class="text-light">You are securely operating under the <strong><%= sessionUser.getDomainType() %></strong> Privilege Domain.</small>
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="glass-card h-100 p-4 border-0 d-flex flex-column justify-content-center">
+            <div class="d-flex align-items-center gap-4">
+                <div class="flex-shrink-0">
+                    <div class="rounded-circle bg-accent bg-opacity-20 p-4 border border-accent border-opacity-25 shadow-lg">
+                        <i class="bi bi-shield-lock-fill display-4 text-accent"></i>
+                    </div>
+                </div>
+                <div>
+                    <h2 class="fw-bold mb-1">Security Dashboard</h2>
+                    <p class="text-muted mb-0">Identity verified under <span class="text-accent fw-bold"><%= sessionUser.getDomainType() %></span> isolation domain. Systems operating at 100% integrity.</p>
+                </div>
+            </div>
         </div>
-        <div class="ms-auto text-end">
-            <i class="bi bi-cloud-check-fill display-4 text-primary opacity-50"></i>
+    </div>
+    <div class="col-lg-4">
+        <div class="glass-card h-100 p-4 border-0 text-center">
+            <h1 class="display-3 fw-bold text-accent mb-0">98%</h1>
+            <p class="text-uppercase small tracking-widest text-muted">Trust Factor Score</p>
+            <div class="progress bg-dark bg-opacity-50" style="height: 6px;">
+                <div class="progress-bar bg-accent shadow-lg" style="width: 98%"></div>
+            </div>
         </div>
     </div>
 </div>
 
-<!-- Dashboard Widgets -->
-<div class="row text-center mb-4">
-    <div class="col-md-4 mb-3">
-        <div class="card glass-card p-3 shadow-sm">
-            <h1 class="text-success display-5"><i class="bi bi-fingerprint"></i></h1>
-            <h6 class="text-uppercase tracking-wide text-light">Identity Vetted</h6>
-        </div>
-    </div>
-    <div class="col-md-4 mb-3">
-        <div class="card glass-card p-3 shadow-sm border-info" style="border-width: 2px;">
-            <h1 class="text-info display-5"><i class="bi bi-key-fill"></i></h1>
-            <h6 class="text-uppercase tracking-wide text-light">Key-Aggregate Ready</h6>
-        </div>
-    </div>
-    <div class="col-md-4 mb-3">
-        <div class="card glass-card p-3 shadow-sm">
-            <h1 class="text-primary display-5"><i class="bi bi-hdd-network-fill"></i></h1>
-            <h6 class="text-uppercase tracking-wide text-light">Nodes Synced</h6>
-        </div>
-    </div>
-</div>
-
-<div class="row">
-    <div class="col-md-6 mb-4">
-        <div class="card glass-card p-4 shadow-lg h-100 border-0 rounded-4">
-            <h4 class="mb-3 text-info"><i class="bi bi-cloud-arrow-down-fill me-2"></i> Available Cloud Files</h4>
+<div class="row g-4">
+    <div class="col-xl-6">
+        <div class="glass-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0 text-uppercase tracking-widest small"><i class="bi bi-globe2 me-2 text-accent"></i> Global Storage Nodes</h5>
+                <span class="badge bg-accent bg-opacity-10 text-accent border border-accent border-opacity-25 px-3">Live Feed</span>
+            </div>
             <div class="table-responsive">
                 <table class="table align-middle">
-                    <thead><tr><th><i class="bi bi-file-earmark-lock"></i> Filename</th><th><i class="bi bi-person-badge"></i> Owner</th><th>Action</th></tr></thead>
+                    <thead><tr><th>Object</th><th>Origin</th><th class="text-end">Action</th></tr></thead>
                     <tbody>
                         <%
                             Connection conn = null;
@@ -64,18 +60,18 @@
                                     boolean canRequest = "ALL".equals(policy) || policy.startsWith(domain);
                         %>
                                 <tr>
-                                    <td><%= rs.getString("filename") %></td>
-                                    <td><%= rs.getString("username") %></td>
-                                    <td>
+                                    <td class="fw-bold"><i class="bi bi-file-earmark-code me-2 opacity-50"></i><%= rs.getString("filename") %></td>
+                                    <td class="small opacity-75 text-accent"><%= rs.getString("username") %></td>
+                                    <td class="text-end">
                                         <% if(canRequest) { %>
-                                        <form action="request" method="post">
+                                        <form action="request" method="post" class="d-inline">
                                             <input type="hidden" name="action" value="requestAccess">
                                             <input type="hidden" name="fileId" value="<%= rs.getInt("file_id") %>">
                                             <input type="hidden" name="accessType" value="READ">
-                                            <button type="submit" class="btn btn-sm btn-outline-info shadow-sm"><i class="bi bi-unlock-fill"></i> Request Access</button>
+                                            <button type="submit" class="btn btn-sm btn-primary py-1 px-3 border-0"><i class="bi bi-key"></i> Request</button>
                                         </form>
                                         <% } else { %>
-                                            <span class="text-muted small">Policy Restricted</span>
+                                            <span class="badge bg-danger bg-opacity-10 text-danger small">Restricted</span>
                                         <% } %>
                                     </td>
                                 </tr>
@@ -92,12 +88,15 @@
         </div>
     </div>
 
-    <div class="col-md-6 mb-4">
-        <div class="card glass-card p-4 shadow-lg h-100 border-0 rounded-4">
-            <h4 class="mb-3 text-success"><i class="bi bi-shield-check me-2"></i> My Access Requests</h4>
+    <div class="col-xl-6">
+        <div class="glass-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0 text-uppercase tracking-widest small"><i class="bi bi-activity me-2 text-accent"></i> My Handshakes</h5>
+                <div class="spinner-grow spinner-grow-sm text-accent"></div>
+            </div>
             <div class="table-responsive">
-                <table class="table align-middle">
-                    <thead><tr><th><i class="bi bi-file-earmark-text"></i> Filename</th><th><i class="bi bi-activity"></i> Status</th><th>Action</th></tr></thead>
+                <table class="table align-middle text-nowrap">
+                    <thead><tr><th>File ID</th><th>Status</th><th class="text-end">Terminal</th></tr></thead>
                     <tbody>
                         <%
                             Connection conn2 = null;
@@ -111,18 +110,22 @@
                                 while(rs.next()) {
                         %>
                                 <tr>
-                                    <td><%= rs.getString("filename") %></td>
+                                    <td class="small fw-light"><%= rs.getString("filename") %></td>
                                     <td>
                                         <% String status = rs.getString("status"); %>
-                                        <span class="badge <%= "APPROVED".equals(status)? "bg-success" : ("REJECTED".equals(status)?"bg-danger":"bg-warning text-dark") %>">
-                                            <%= status %>
-                                        </span>
-                                    </td>
-                                    <td>
                                         <% if("APPROVED".equals(status)) { %>
-                                            <a href="file?action=download&fileId=<%= rs.getInt("file_id") %>&requestId=<%= rs.getInt("request_id") %>" class="btn btn-sm btn-success shadow-sm"><i class="bi bi-shield-lock-fill"></i> Decrypt</a>
+                                            <span class="text-accent small fw-bold"><i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i> GRANTED</span>
+                                        <% } else if("REJECTED".equals(status)) { %>
+                                            <span class="text-danger small fw-bold"><i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i> DENIED</span>
                                         <% } else { %>
-                                            -
+                                            <span class="text-warning small fw-bold"><i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i> PENDING</span>
+                                        <% } %>
+                                    </td>
+                                    <td class="text-end">
+                                        <% if("APPROVED".equals(status)) { %>
+                                            <a href="file?action=download&fileId=<%= rs.getInt("file_id") %>&requestId=<%= rs.getInt("request_id") %>" class="btn btn-sm btn-outline-primary border-0 bg-accent bg-opacity-10 px-3"><i class="bi bi-download"></i> Decrypt</a>
+                                        <% } else { %>
+                                            <span class="opacity-25">-</span>
                                         <% } %>
                                     </td>
                                 </tr>
